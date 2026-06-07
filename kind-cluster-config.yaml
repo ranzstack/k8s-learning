@@ -1,0 +1,25 @@
+# kind cluster configuration
+# This config maps ports 80 and 443 from the Docker container (kind node)
+# to your Mac, so the ingress controller can receive real traffic.
+# Without this, kind has no way to accept traffic on standard HTTP/HTTPS ports.
+#
+# Note: In EKS you don't need this — AWS provisions a real Load Balancer
+# with a public IP automatically when you create an Ingress.
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"  # required for the nginx ingress controller to schedule on this node
+    extraPortMappings:
+      - containerPort: 80   # map Mac port 80  → kind node port 80  (HTTP)
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443  # map Mac port 443 → kind node port 443 (HTTPS)
+        hostPort: 443
+        protocol: TCP
